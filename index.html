@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مAnalyzer - تحليل مباريات كرة القدم</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #334155;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            direction: rtl;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+        .theme-toggle {
+            background: var(--border);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            color: var(--text);
+        }
+        .main-content {
+            padding: 40px 0;
+        }
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+        .leagues-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .league-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .league-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .league-card h3 {
+            margin-bottom: 10px;
+            color: var(--text);
+        }
+        .league-card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        .matches-section {
+            margin-top: 40px;
+        }
+        .matches-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .matches-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .match-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .match-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .team-name {
+            font-weight: bold;
+            color: var(--text);
+        }
+        .score {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        .status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .status-live { background: #dcfce7; color: #166534; }
+        .status-finished { background: #f1f5f9; color: #64748b; }
+        .status-scheduled { background: #eff6ff; color: #2563eb; }
+        .dark .status-live { background: #064e3b; color: #86efac; }
+        .dark .status-finished { background: #334155; color: #94a3b8; }
+        .dark .status-scheduled { background: #1e3a8a; color: #93c5fd; }
+        .match-details {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        .team-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+        }
+        .mobile-menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.5rem;
+        }
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 60px;
+                right: 0;
+                background: var(--card);
+                border: 1px solid var(--border);
+                padding: 20px;
+                border-radius: 8px;
+                flex-direction: column;
+                gap: 15px;
+                width: 200px;
+            }
+            .nav-links.active {
+                display: flex;
+            }
+            .mobile-menu-toggle {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container nav-container">
+            <div class="logo">
+                🏟️ <span>مAnalyzer</span>
+            </div>
+            <nav class="nav-links" id="nav-links">
+                <a href="#" onclick="showSection('home')">الرئيسية</a>
+                <a href="#" onclick="showSection('leagues')">الدوريات</a>
+                <a href="#" onclick="showSection('matches')">المباريات المباشرة</a>
+                <a href="#" onclick="toggleTheme()">الوضع الليلي</a>
+            </nav>
+            <button class="mobile-menu-toggle" id="mobile-menu-toggle" onclick="toggleMobileMenu()">
+                ☰
+            </button>
+        </div>
+    </header>
+
+    <div class="container main-content">
+        <section id="home">
+            <h1 class="section-title">مرحباً بك في موقع مطابق</h1>
+            <p class="text-gray-600 dark:text-gray-400 mb-6">
+                تطبيق تحليلي شامل لمباريات كرة القدم عبر 6 دوريات أوروبية رئيسية مع إحصائيات دقيقة وتحديثات مباشرة.
+            </p>
+            
+            <div class="matches-grid">
+                <div class="match-card">
+                    <div class="match-header">
+                        <div class="flex items-center gap-3">
+                            <img src="https://crests.football-data.org/PL.png" class="team-logo" alt="الدوري الإنجليزي">
+                            <span class="team-name">الدوري الإنجليزي</span>
+                        </div>
+                        <span class="status status-scheduled">قريباً</span>
+                    </div>
+                    <div class="match-details">
+                        <span>الدوري: إنجليزي</span>
+                        <span>المواعيد: نهاية الأسبوع</span>
+                    </div>
+                </div>
+                <div class="match-card">
+                    <div class="match-header">
+                        <div class="flex items-center gap-3">
+                            <img src="https://crests.football-data.org/PD.png" class="team-logo" alt="الدوري الإسباني">
+                            <span class="team-name">الدوري الإسباني</span>
+                        </div>
+                        <span class="status status-live">مباشرة</span>
+                    </div>
+                    <div class="match-details">
+                        <span>الدوري: إسباني</span>
+                        <span>المباريات: 8 مباريات اليوم</span>
+                    </div>
+                </div>
+                <div class="match-card">
+                    <div class="match-header">
+                        <div class="flex items-center gap-3">
+                            <img src="https://crests.football-data.org/SA.png" class="team-logo" alt="الدوري الإيطالي">
+                            <span class="team-name">الدوري الإيطالي</span>
+                        </div>
+                        <span class="status status-finished">منتهية</span>
+                    </div>
+                    <div class="match-details">
+                        <span>الدوري: إيطالي</span>
+                        <span>آخر تحديث: 20:00</span>
+                    </div>
+                </div>
+                <div class="match-card">
+                    <div class="match-header">
+                        <div class="flex items-center gap-3">
+                            <img src="https://crests.football-data.org/BL1.png" class="team-logo" alt="الدوري الألماني">
+                            <span class="team-name">الدوري الألماني</span>
+                        </div>
+                        <span class="status status-scheduled">قريباً</span>
+                    </div>
+                    <div class="match-details">
+                        <span>الدوري: ألماني</span>
+                        <span>المباريات: 6 مباريات</span>
+                    </div>
+                </div>
+                <div class="match-card">
+                    <div class="match-header">
+                        <div class="flex items-center gap-3">
+                            <img src="https://crests.football-data.org/FL1.png" class="team-logo" alt="الدوري الفرنسي">
+                            <span class="team-name">الدوري الفرنسي</span>
+                        </div>
+                        <span class="status status-live">مباشرة</span>
+                    </div>
+                    <div class="match-details">
+                        <span>الدوري: فرنسي</span>
+                        <span>المباريات: 5 مباريات</span>
+                    </div>
+                </div>
+                <div class="match-card">
+                    <div class="match-header">
+                        <div class="flex items-center gap-3">
+                            <img src="https://crests.football-data.org/CL.png" class="team-logo" alt="دوري أبطال أوروبا">
+                            <span class="team-name">دوري أبطال أوروبا</span>
+                        </div>
+                        <span class="status status-scheduled">قريباً</span>
+                    </div>
+                    <div class="match-details">
+                        <span>الدوري: أوروبي</span>
+                        <span>المباريات: 4 مباريات</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>مAnalyzer - تحليل مباريات كرة القدم © 2026</p>
+            <p>بيانات المباريات من API كرة القدم الرسمي</p>
+        </div>
+    </footer>
+
+    <script>
+        // ثيم الليلي والنهاري
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+
+        // تحميل الثيم المحفوظ
+        window.onload = function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+
+        // فتح القائمة على الموبايل
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('nav-links');
+            navLinks.classList.toggle('active');
+        }
+
+        // تغيير الصفحة
+        function showSection(sectionId) {
+            document.querySelectorAll('section').forEach(section => {
+                section.style.display = 'none';
+            });
+            const section = document.getElementById(sectionId);
+            if (section) {
+                section.style.display = 'block';
+            }
+            document.getElementById('nav-links').classList.remove('active');
+            window.scrollTo(0, 0);
+        }
+
+        // إظهار الصفحة الرئيسية عند التحميل
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('section').forEach(section => {
+                section.style.display = 'none';
+            });
+            document.getElementById('home').style.display = 'block';
+        });
+    </script>
+</body>
+</html>
